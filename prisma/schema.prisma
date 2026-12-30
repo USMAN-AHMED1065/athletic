@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id          Int      @id @default(autoincrement())
+  name        String
+  email       String   @unique
+  password    String
+  role        String   @default("CUSTOMER")
+  permissions String[]
+  phone          String?
+  address        String?
+  marketingOptIn Boolean  @default(true)
+  active         Boolean  @default(true)
+  orders      Order[]
+}
+model Product {
+  id          Int     @id @default(autoincrement())
+  name        String
+  sku         String  @unique
+  category    String
+  brand       String
+  description String?
+  image       String?
+  price       Int
+  cost        Int     @default(0)
+  stock       Int     @default(0)
+  minStock    Int     @default(5)
+  active      Boolean @default(true)
+}
+model Order {
+  id      Int         @id @default(autoincrement())
+  type    String
+  status  String
+  payment String
+  address String?
+  total   Int
+  discount Int        @default(0)
+  date    DateTime    @default(now())
+  userId  Int
+  user    User        @relation(fields: [userId], references: [id])
+  items   OrderItem[]
+}
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   Int
+  order     Order  @relation(fields: [orderId], references: [id])
+  productId Int
+  name      String
+  qty       Int
+  price     Int
+  cost      Int
+}
+model Supplier {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  phone     String?
+  email     String?
+  address   String?
+  active    Boolean    @default(true)
+  purchases Purchase[]
+}
+model Purchase {
+  id          Int       @id @default(autoincrement())
+  supplier    String
+  supplierId  Int?
+  supplierRef Supplier? @relation(fields: [supplierId], references: [id])
+  productId   Int
+  qty         Int
+  cost        Int
+  date        DateTime  @default(now())
+}
+model AuditLog {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  userName String
+  action   String
+  detail   String
+  date     DateTime @default(now())
+}
+model NotificationLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  channel   String
+  type      String
+  recipient String
+  subject   String?
+  message   String
+  status    String
+  date      DateTime @default(now())
+}
+model Discount {
+  id       Int     @id @default(autoincrement())
+  code     String  @unique
+  type     String
+  value    Int
+  minTotal Int     @default(0)
+  category String?
+  active   Boolean @default(true)
+}
+model Review {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  userId    Int
+  name      String
+  rating    Int
+  text      String
+  @@unique([productId, userId])
+}
